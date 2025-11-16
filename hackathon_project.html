@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AquaSync — Cyber Neon Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* ================= THEME ================= */
+:root {
+  --bg-1:#021521;
+  --neon-a:#00f0ff;
+  --neon-b:#14ffb0;
+  --muted:#9fc7d8;
+  --panel: rgba(255,255,255,0.03);
+  --glass: rgba(255,255,255,0.02);
+  --accent:#00b1e6;
+}
+
+/* RESET */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  background:
+    radial-gradient(700px 500px at 10% 10%, rgba(5,70,95,0.18), transparent 12%),
+    radial-gradient(900px 700px at 90% 80%, rgba(3,88,110,0.12), transparent 12%),
+    linear-gradient(180deg,#00141f 0%, #042733 28%, #023042 75%, #021522 100%);
+  color:#e8fbff;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== LAYOUT ===== */
+.app {
+  display:grid;
+  grid-template-columns:72px 1fr;
+  min-height:100vh;
+  transition: grid-template-columns .28s ease;
+}
+.app.sidebar-open { grid-template-columns:240px 1fr; }
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  background:linear-gradient(180deg,rgba(2,16,22,.9),rgba(4,28,36,.7));
+  border-right:1px solid rgba(255,255,255,.03);
+  padding:18px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  align-items:flex-start;
+}
+
+.logo-small svg{
+  width:42px;
+  filter:drop-shadow(0 0 6px #00f0ff);
+}
+.brand-compact h3{
+  opacity:0;
+  transition:.4s ease;
+}
+.app.sidebar-open .brand-compact h3{ opacity:1; }
+
+.nav{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.nav .item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px;
+  width:100%;
+  cursor:pointer;
+  color:#d6faff;
+  border-radius:10px;
+  transition:.3s;
+}
+.nav .item:hover{
+  background:rgba(0,255,255,0.1);
+  transform:translateX(6px);
+}
+.nav .item span{
+  opacity:0;
+  transform:translateX(-8px);
+  transition:.3s ease;
+  text-shadow:0 0 8px #00f0ff;
+}
+.app.sidebar-open .nav .item span{
+  opacity:1;
+  transform:translateX(0);
+}
+
+.collapse-btn{
+  margin-top:auto;
+  padding:10px;
+  width:100%;
+  text-align:center;
+  background:#073a54;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+}
+
+/* TOPBAR */
+.topbar{
+  height:72px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 22px;
+}
+.hamburger{
+  width:46px;height:46px;
+  display:flex;align-items:center;justify-content:center;
+  background:#022b36;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* MAIN */
+.main-wrap{padding:20px}
+
+/* cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+.cards.two{
+  grid-template-columns:repeat(2,1fr);
+  margin-top:20px;
+}
+
+.card{
+  background:rgba(255,255,255,0.05);
+  padding:18px;
+  border-radius:12px;
+  border-left:4px solid var(--neon-b);
+  position:relative;
+  box-shadow:0 0 20px rgba(0,255,255,0.1);
+  transition:.3s;
+}
+.card:hover{ transform:translateY(-4px); }
+
+.card .badge{
+  position:absolute;
+  right:16px; top:16px;
+  background:rgba(255,255,255,0.06);
+  width:48px; height:48px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* region */
+.region{
+  margin-top:30px;
+  padding:18px;
+  background:rgba(255,255,255,0.05);
+  border-radius:10px;
+}
+.region-inner{
+  margin-top:12px;
+  padding:18px;
+  background:#05283d;
+  border-radius:10px;
+}
+.region-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.tile{
+  padding:18px;
+  background:#0b4656;
+  border:2px solid #13ffcf;
+  text-align:center;
+  border-radius:10px;
+  cursor:pointer;
+}
+.tile:hover{
+  transform:translateY(-4px);
+  box-shadow:0 0 16px #00f0ff;
+}
+
+/* charts */
+.charts{
+  display:flex;
+  gap:20px;
+  margin-top:20px;
+}
+.chart-card{
+  flex:1;
+  padding:16px;
+  background:rgba(255,255,255,0.05);
+  border-radius:10px;
+  max-height:290px; /* LIMIT */
+}
+.chart-card canvas{
+  max-height:220px !important;
+}
+
+/* footer */
+.footer{
+  margin-top:40px;
+  padding:20px;
+  border-top:1px solid rgba(255,255,255,.1);
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  color:#9fc7d8;
+}
+
+/* LOGIN SCREEN & MODAL common */
+.modal-backdrop{
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.6); z-index:200; padding:20px; visibility:hidden; opacity:0; transition:all .18s ease;
+}
+.modal-backdrop.open{ visibility:visible; opacity:1; }
+.modal {
+  width:720px; max-width:100%; background:linear-gradient(180deg,#03272f,#022022);
+  border-radius:12px; padding:20px; box-shadow:0 18px 60px rgba(0,0,0,0.6); color:#dffaff;
+}
+.modal h3{ margin-bottom:8px; }
+.modal p{ color:#cfeff6; line-height:1.5; }
+
+/* simple modal content scroll */
+.modal .content { max-height:60vh; overflow:auto; padding-right:8px; }
+
+/* LOGIN specific */
+/* .login-screen{
+  position:fixed; inset:0;
+  display:flex; justify-content:center; align-items:center;
+  background:rgba(0,0,0,.8);
+  z-index:150;
+}
+.login-card{
+  width:420px;
+  background:#01212f;
+  padding:26px;
+  border-radius:14px;
+}
+.input{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  background:#033040;
+  border:1px solid #00f0ff;
+  color:white;
+  margin-top:6px;
+} */
+
+/* shake animation */
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-4px)}
+  50%{transform:translateX(4px)}
+  75%{transform:translateX(-4px)}
+  100%{transform:translateX(0)}
+}
+
+/* responsive */
+@media(max-width:900px){
+  .cards{grid-template-columns:1fr}
+  .cards.two{grid-template-columns:1fr}
+  .region-grid{grid-template-columns:repeat(2,1fr)}
+  .modal{width:92%;}
+}
+@media(max-width:520px){
+  .region-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="app" class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+  <div class="brand-compact">
+    <div class="logo-small">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4C20 18 12 30 12 40c0 12 9 20 20 20s20-8 20-20C52 30 44 18 32 4z"
+         fill="none" stroke="#00f0ff" stroke-width="4"/>
+      </svg>
+    </div>
+    <h3>AquaSync</h3>
+  </div>
+
+  <nav class="nav" aria-label="Main navigation">
+    <a href="http://127.0.0.1:5500/hackathons/new.html"><div class="item active">🏠 <span>Dashboard</span></div></a>
+    <a href="http://127.0.0.1:5500/hackathons/water%20grade.html"><div class="item">🧪 <span>Water Quality</span></div></a>
+    <a href="http://127.0.0.1:5500/hackathons/usage%20analytics.html"><div class="item">📈 <span>Analytics</span></div></a>
+    <a href="http://127.0.0.1:5500/hackathons/infrastructure.html"><div class="item">🏭 <span>Infrastructure</span></div></a>
+    <a href="http://127.0.0.1:5500/hackathons/alert.html"><div class="item">🚨 <span>Alerts</span></div></a>
+  </nav>
+
+  <div class="collapse-btn" id="toggleSidebar">Toggle Menu</div>
+
+</aside>
+
+<!-- MAIN -->
+<div style="flex:1;display:flex;flex-direction:column">
+
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="hamburger" id="hamburger" title="Toggle sidebar">☰</div>
+      <div class="title">AquaSync Dashboard</div>
+    </div>
+
+    <!-- <div class="top-actions">
+      <div class="btn" id="openLoginBtn">Login</div>
+      <div class="btn" id="logoutBtn" style="display:none;">Logout</div>
+    </div> -->
+  </div>
+
+  <main class="main-wrap">
+
+    <!-- FIRST ROW -->
+    <div class="cards">
+      <a href="http://127.0.0.1:5500/hackathons/alert.html">
+      <div class="card" style="color: aliceblue;">
+        <div class="value" id="availValue">76%</div>
+        <div class="label">Water Availability</div>
+        <div class="meta" style="color:#14ffb0;">▲ 2.3% from last week</div>
+        <div class="badge" aria-hidden="true">💧</div>
+      </div></a>
+      <a href="http://127.0.0.1:5500/hackathons/pollution%20level.html">
+      <div class="card" style="color: aliceblue;">
+        <div class="value">43 PPM</div>
+        <div class="label">Pollution Level</div>
+        <div class="meta" style="color:#ff6d6d;">▼ 1.7% from last week</div>
+        <div class="badge" aria-hidden="true">⚠️</div>
+      </div></a>
+      <a href="http://127.0.0.1:5500/hackathons/purification%20plant%20active.html">
+      <div class="card" style="color: aliceblue;">
+        <div class="value">18/22</div>
+        <div class="label">Purification Plants Active</div>
+        <div class="meta" style="color:#14ffb0;">▲ 2 plants restored</div>
+        <div class="badge" aria-hidden="true">🏭</div>
+      </div></a>
+
+    </div>
+
+    <!-- SECOND ROW (B+ & MAP) -->
+    <div class="cards two">
+      <a href="http://127.0.0.1:5500/hackathons/water%20grade.html">
+      <div class="card" style="color: aliceblue;">
+        <div class="value">B+</div>
+        <div class="label">Water Quality Grade</div>
+        <div class="meta" style="color:#14ffb0;">▲ Improved from B-</div>
+        <div class="badge" aria-hidden="true">🧪</div>
+      </div></a>
+
+      <a href="http://127.0.0.1:5500/hackathons/map.html">
+      <div class="card" style="color: aliceblue;">
+        <div class="value">Map</div>
+        <div class="label">Water Alert Map</div>
+        <div class="meta" style="color:#00eaff;">▲ View real-time alerts</div>
+        <div class="badge" aria-hidden="true">🗺️</div>
+      </div></a>
+
+    </div>
+
+    <!-- REGIONS -->
+    <div class="region" aria-labelledby="regional-heading">
+      <h2 id="regional-heading">Regional Water Network</h2>
+      <div class="region-inner">
+        <div class="region-grid" id="regionGrid">
+          <a href="http://127.0.0.1:5500/hackathons/north%20states.html">
+          <div class="tile" data-region="North States" style="color: aliceblue;">North States</div></a>
+          <a href="http://127.0.0.1:5500/hackathons/south%20states.html">
+          <div class="tile" data-region="South States" style="color: aliceblue;">South States</div></a>
+          <a href="http://127.0.0.1:5500/hackathons/central%20states.html">
+          <div class="tile" data-region="Central States" style="color: aliceblue;">Central States</div></a>
+          <a href="http://127.0.0.1:5500/hackathons/east%20states.html">
+          <div class="tile" data-region="East States" style="color: aliceblue;">East States</div></a>
+          <a href="http://127.0.0.1:5500/hackathons/west%20states.html">
+          <div class="tile" data-region="West States" style="color: aliceblue;">West States</div></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts" role="region" aria-label="Charts">
+      <div class="chart-card" aria-hidden="false">
+        <h3>Daily Usage</h3>
+        <canvas id="usageChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>Pollution Comparison</h3>
+        <canvas id="pollutionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- FOOTER (with modal links) -->
+    <div class="footer">
+      <div>© 2025 AquaSync — Smart Water Network Monitor</div>
+      <div>
+        <a href="http://127.0.0.1:5500/hackathons/contact.html" id="footerContact" style="color:#9fc7d8;margin-right:16px">Contact</a>
+        <a href="#" id="footerTerms" style="color:#9fc7d8;margin-right:16px">Terms &amp; Conditions</a>
+        <a href="#" id="footerResources" style="color:#9fc7d8;margin-right:16px">Resources</a>
+        <a href="#" id="footerSupport" style="color:#9fc7d8">Support</a>
+      </div>
+    </div>
+
+  </main>
+
+</div><!-- main -->
+
+</div><!-- app -->
+
+<!-- REGION MODAL (reused style) -->
+<div id="regionModal" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="regionTitle">
+    <h3 id="regionTitle">Region</h3>
+    <div class="content">
+      <p id="regionDesc">Details...</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+      <button class="btn" id="closeRegionModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer modals (Contact, Terms, Resources, Support) -->
+<div id="modalContact" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="contactTitle">
+    <h3 id="contactTitle">Contact AquaSync</h3>
+    <div class="content">
+      <p>Have a question or want to collaborate? Email us at <strong>support@aquasync.local</strong> or use this simple contact form.</p>
+      <form id="contactForm">
+        <label style="display:block;margin-top:10px">Name</label>
+        <input class="input" id="contactName" placeholder="Your name" required>
+        <label style="display:block;margin-top:10px">Message</label>
+        <textarea class="input" id="contactMessage" placeholder="How can we help?" rows="4" style="resize:vertical"></textarea>
+      </form>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+      <button class="btn" id="closeContact">Close</button>
+      <button class="btn primary" id="sendContact">Send</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalTerms" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="termsTitle">
+    <h3 id="termsTitle">Terms &amp; Conditions</h3>
+    <div class="content">
+      <p>These are basic demo terms for the AquaSync dashboard. Use this demo for learning and prototype purposes only. No personal data is stored on a server in this demo.</p>
+      <ul>
+        <li>By using this demo you agree to test features responsibly.</li>
+        <li>Data shown is simulated for demonstration.</li>
+        <li>Do not use this demo for production-critical decisions.</li>
+      </ul>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+      <button class="btn" id="closeTerms">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalResources" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="resourcesTitle">
+    <h3 id="resourcesTitle">Resources</h3>
+    <div class="content">
+      <p>Helpful resources:</p>
+      <ul>
+        <li><strong>Documentation:</strong> Overview & user guide (demo)</li>
+        <li><strong>API:</strong> Not available in this demo</li>
+        <li><strong>Tutorials:</strong> Dashboard walkthrough and examples</li>
+      </ul>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+      <button class="btn" id="closeResources">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalSupport" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="supportTitle">
+    <h3 id="supportTitle">Support</h3>
+    <div class="content">
+      <p>For help, please email <strong>support@aquasync.local</strong>. For urgent issues, describe the problem and include screenshots. This demo does not provide live support.</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;gap:8px">
+      <button class="btn" id="closeSupport">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<!-- <div id="loginScreen" class="login-screen" aria-hidden="false">
+  <div class="login-card" role="dialog" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">AquaSync Login</h2>
+    <p style="color:var(--muted)">Sign in to view live dashboard (demo login — no backend)</p>
+
+    <div style="margin-top:10px">
+      <label style="color:#dffaff;font-weight:700">Email</label>
+      <input id="loginEmail" class="input" type="email" value="demo@gmail.com" />
+    </div>
+
+    <div style="margin-top:8px">
+      <label style="color:#dffaff;font-weight:700">Password</label>
+      <input id="loginPassword" class="input" type="password" value="password" />
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" id="loginCancel">Cancel</button>
+      <button class="btn primary" id="loginBtn">Login</button>
+    </div>
+  </div>
+</div> -->
+
+<!-- ChartJS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    /* ========================= BASIC UI & SIDEBAR ========================= */
+const app = document.getElementById('app');
+const toggleSidebarBtn = document.getElementById('toggleSidebar'); // may be undefined if not present; safe-check below
+const hamburger = document.getElementById('hamburger');
+const navItems = document.querySelectorAll('.nav .item');
+
+let sidebarOpen = false;
+function setSidebar(open){
+  if(open) app.classList.add('sidebar-open'); else app.classList.remove('sidebar-open');
+}
+if (toggleSidebarBtn) toggleSidebarBtn.addEventListener('click', ()=> { sidebarOpen = !sidebarOpen; setSidebar(sidebarOpen); });
+hamburger?.addEventListener('click', ()=> { sidebarOpen = !sidebarOpen; setSidebar(sidebarOpen); });
+
+navItems.forEach(it => {
+  it.addEventListener('click', () => {
+    navItems.forEach(i => i.classList.remove('active'));
+    it.classList.add('active');
+  });
+});
+
+/* ========================= REGION MODAL ========================= */
+const regionModal = document.getElementById('regionModal');
+const regionTitle = document.getElementById('regionTitle');
+const regionDesc = document.getElementById('regionDesc');
+const closeRegionModal = document.getElementById('closeRegionModal');
+
+document.getElementById('regionGrid').addEventListener('click', (e) => {
+  const tile = e.target.closest('.tile');
+  if(!tile) return;
+  const region = tile.dataset.region || tile.textContent;
+  const details = {
+    'North States': 'Reservoir: 72%. Pollution: 22 PPM. Alerts: 1 active.',
+    'South States': 'Reservoir: 61%. Pollution: 31 PPM. Alerts: 2 active.',
+    'Central States': 'Reservoir: 81%. Pollution: 18 PPM. Alerts: none.',
+    'East States': 'Reservoir: 68%. Pollution: 26 PPM. Alerts: none.',
+    'West States': 'Reservoir: 54%. Pollution: 45 PPM. Alerts: 3 active.'
+  };
+  regionTitle.textContent = region;
+  regionDesc.textContent = details[region] || 'No details available.';
+  regionModal.classList.add('open');
+  regionModal.setAttribute('aria-hidden','false');
+});
+closeRegionModal.addEventListener('click', ()=> {
+  regionModal.classList.remove('open');
+  regionModal.setAttribute('aria-hidden','true');
+});
+regionModal.addEventListener('click', (e)=> { if(e.target === regionModal) { regionModal.classList.remove('open'); regionModal.setAttribute('aria-hidden','true'); } });
+
+/* ========================= FOOTER MODALS: open/close handlers ========================= */
+function setupFooterModal(linkId, modalId, closeBtnId) {
+  const link = document.getElementById(linkId);
+  const modal = document.getElementById(modalId);
+  const closeBtn = document.getElementById(closeBtnId);
+
+  if(!link || !modal || !closeBtn) return;
+  link.addEventListener('click', (ev)=> {
+    ev.preventDefault();
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+  });
+  closeBtn.addEventListener('click', ()=> {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+  });
+  modal.addEventListener('click', (e)=> { if(e.target === modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); } });
+}
+
+setupFooterModal('footerContact','modalContact','closeContact');
+setupFooterModal('footerTerms','modalTerms','closeTerms');
+setupFooterModal('footerResources','modalResources','closeResources');
+setupFooterModal('footerSupport','modalSupport','closeSupport');
+
+/* Contact form send (demo) */
+document.getElementById('sendContact').addEventListener('click', ()=>{
+  const name = document.getElementById('contactName').value.trim();
+  const msg = document.getElementById('contactMessage').value.trim();
+  if(!name || !msg){
+    alert('Please provide name and message.');
+    return;
+  }
+  alert('Message sent — thank you, ' + name + ' (demo)');
+  // clear
+  document.getElementById('contactName').value = '';
+  document.getElementById('contactMessage').value = '';
+  document.getElementById('modalContact').classList.remove('open');
+  document.getElementById('modalContact').setAttribute('aria-hidden','true');
+});
+
+/* ========================= LOGIN (Gmail-only) ========================= */
+// const loginScreen = document.getElementById('loginScreen');
+// const loginBtn = document.getElementById('loginBtn');
+// const loginCancel = document.getElementById('loginCancel');
+// const openLoginBtn = document.getElementById('openLoginBtn');
+// const logoutBtn = document.getElementById('logoutBtn');
+// const loginEmail = document.getElementById('loginEmail');
+
+// function showLogin(show){
+//   loginScreen.style.display = show ? 'flex' : 'none';
+//   loginScreen.setAttribute('aria-hidden', show ? 'false' : 'true');
+// }
+// openLoginBtn.addEventListener('click', ()=> showLogin(true));
+// loginCancel.addEventListener('click', ()=> showLogin(false));
+
+// loginBtn.addEventListener('click', ()=> {
+//   const email = loginEmail.value.trim();
+//   if(!email.endsWith('@gmail.com')){
+//     loginEmail.style.border = '1px solid #ff6b6b';
+//     loginEmail.style.animation = 'shake .3s';
+//     setTimeout(()=> loginEmail.style.animation='', 300);
+//     alert('Email must end with @gmail.com');
+//     return;
+//   }
+//   loginBtn.disabled = true;
+//   loginBtn.textContent = 'Signing in...';
+//   setTimeout(()=> {
+//     loginBtn.disabled = false;
+//     loginBtn.textContent = 'Login';
+//     showLogin(false);
+//     openLoginBtn.style.display = 'none';
+//     logoutBtn.style.display = 'inline-block';
+//     startRealtimeSimulation();
+//   }, 700);
+// });
+
+// logoutBtn.addEventListener('click', ()=> {
+//   openLoginBtn.style.display = 'inline-block';
+//   logoutBtn.style.display = 'none';
+//   showLogin(true);
+// });
+
+/* ========================= CHARTS ========================= */
+const usageCtx = document.getElementById('usageChart').getContext('2d');
+
+// initial data (12 points)
+let usageLabels = Array.from({length:12}, (_,i)=> new Date(Date.now()-(11-i)*2000).toLocaleTimeString());
+let usageData = [62,58,78,82,60,56,40,48,52,50,54,58];
+
+const usageChart = new Chart(usageCtx, {
+  type:'line',
+  data:{
+    labels:usageLabels,
+    datasets:[{
+      data:usageData,
+      borderColor: 'rgba(20,255,176,1)',
+      backgroundColor: 'rgba(20,255,176,0.10)',
+      tension:0.36,
+      pointRadius:3,
+      fill:true
+    }]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ ticks:{ color:'#bfeefc' }, grid:{ color:'rgba(255,255,255,0.03)'} },
+      y:{ ticks:{ color:'#bfeefc' }, grid:{ color:'rgba(255,255,255,0.03)'}, suggestedMax:100 }
+    }
+  }
+});
+
+const pollCtx = document.getElementById('pollutionChart').getContext('2d');
+new Chart(pollCtx, {
+  type:'bar',
+  data:{
+    labels:['Reservoirs','Rivers','Groundwater','Plants'],
+    datasets:[{
+      data:[30,45,25,15],
+      backgroundColor:['#2fbf7f','#ffd23f','#ff6b6b','#4fd0ff'],
+      borderRadius:8
+    }]
+  },
+  options:{ maintainAspectRatio:false, plugins:{legend:{display:false}} }
+});
+
+/* ========================= REAL-TIME SIMULATION ========================= */
+let simInterval = null;
+let simRunning = false;
+
+function startRealtimeSimulation(){
+  if(simRunning) return;
+  simRunning = true;
+  simInterval = setInterval(()=>{
+    const last = usageData[usageData.length-1] || 50;
+    const drift = (Math.random()-0.45) * 8;
+    let next = Math.max(10, Math.min(95, Math.round(last + drift)));
+    usageData.push(next);
+    usageLabels.push(new Date().toLocaleTimeString());
+    if(usageData.length>12){ usageData.shift(); usageLabels.shift(); }
+    usageChart.data.labels = usageLabels;
+    usageChart.data.datasets[0].data = usageData;
+    usageChart.update('active');
+    document.getElementById('availValue').textContent = Math.max(10, 100 - Math.round((next/100)*40)) + '%';
+  }, 2000);
+}
+
+/* accessibility: close modals with ESC */
+document.addEventListener('keydown', (e)=> {
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+      m.classList.remove('open');
+      m.setAttribute('aria-hidden','true');
+    });
+  }
+});
+</script>
+</body>
+</html>
